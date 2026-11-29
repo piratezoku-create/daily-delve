@@ -209,6 +209,9 @@ kbd{border-color:var(--edge)}
 .wrap .pick:not(.lockd):not(:disabled):hover,.wrap .pick.on{border-color:rgba(255,180,80,.55);box-shadow:0 0 0 1px rgba(255,180,80,.18),0 0 14px -4px rgba(255,150,60,.45);transform:translateY(-1px)}
 .wrap .pick.done,.wrap .pick:disabled{background-image:none;border-style:solid;border-color:rgba(255,255,255,.06)}
 @media (prefers-reduced-motion:reduce){.wrap .pick{transition:none}.wrap .pick:hover{transform:none}}
+
+.wrap .pick.wearing{grid-column:1/-1;border:1px solid rgba(255,204,51,.55);background-image:none;background:linear-gradient(90deg,rgba(255,180,60,.10),rgba(0,0,0,0) 60%),#0b0909;display:flex;flex-direction:column;gap:4px}
+.wrap .pick.wearing .ico img{height:26px;image-rendering:pixelated}
 </style></head><body>
 <canvas id="world" aria-hidden="true"></canvas><div id="torches" aria-hidden="true" style="position:absolute;left:0;top:0;width:1px;z-index:0;pointer-events:none"></div>
 <main class="wrap">
@@ -1666,26 +1669,28 @@ function promote(q){const SPLIT=[.35,.28,.18,.11,.08];const rest=q.ans.filter(a=
 const NQ=k=>86+NEWQ.findIndex(q=>q.q.startsWith(k));
 /* kinds that combine: [atom ids, label used in the question] */
 const KINDS={
- game:{cat:'Series',say:L=>`Name ${/^[AEIOU]/.test(L[0])?'an':'a'} ${L.join(', ').replace(/, ([^,]*)$/,' or $1')} game.`,atoms:[[[3],'Pokémon'],[[13],'Zelda'],[[68],'Sonic'],[[38],'GTA'],[[40],'Halo'],[[21],'Call of Duty'],[[24],'Resident Evil'],[[57],'Assassin’s Creed'],[[39],'Final Fantasy'],[[69],'FromSoftware']],max:4},
- char:{cat:'Characters',say:L=>`Name a character from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[15],'GTA V'],[[54],'The Witcher 3'],[[60],'Metal Gear Solid'],[[70],'Final Fantasy VII'],[[77],'Resident Evil'],[[41],'Undertale/Deltarune'],[[78],'Hollow Knight'],[[32],'Stardew Valley'],[[75],'Animal Crossing'],[[35],'Sonic the Hedgehog'],[[47],'Persona 5'],[[61],'Mass Effect'],[[72],'Donkey Kong'],[[59],'Fire Emblem']],max:4},
- boss:{cat:'Bosses',say:L=>`Name a boss from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[14],'Zelda'],[[25],'Elden Ring'],[[66],'Dark Souls'],[[37],'Hollow Knight'],[[45],'Terraria'],[[46],'Mega Man'],[[NQ('Name a boss from Hollow Knight')],'Undertale/Cuphead']],max:4},
- fighter:{cat:'Heroes',say:L=>`Name a playable character from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[9],'Smash Ultimate'],[[28],'Street Fighter 6/Tekken 8'],[[29],'Mortal Kombat'],[[18,83],'Overwatch/Valorant/Apex'],[[20],'Marvel Rivals'],[[36],'League of Legends'],[[48],'Rainbow Six Siege'],[[53],'Borderlands'],[[8],'Mario Kart']],max:4},
- creature:{cat:'Monsters',say:L=>`Name a monster, mob or enemy from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[4],'Minecraft'],[[26],'Five Nights at Freddy’s'],[[27],'Dead by Daylight'],[[80],'Mario']],max:3},
- item:{cat:'Items',say:L=>`Name a weapon, item or power-up from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[10],'Mario'],[[11],'Kirby'],[[42],'Mario Kart'],[[52],'Halo'],[[58],'Splatoon']],max:3},
- place:{cat:'Places',say:L=>`Name a map, place or region from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[17],'Fortnite'],[[23],'Call of Duty'],[[49],'Counter-Strike'],[[73],'Pokémon'],[[6,84],'Minecraft']],max:3},
- race:{cat:'Worlds',say:L=>`Name a race or species from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[71],'Zelda'],[[63],'World of Warcraft'],[[31],'Animal Crossing']],max:3},
- card:{cat:'Strategy',say:L=>`Name a card, tower or plant you can use in ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[74],'Clash Royale'],[[64],'Bloons TD 6'],[[50],'Plants vs. Zombies']],max:3}};
+ game:{cat:'Series',say:L=>`Name ${/^[AEIOU]/.test(L[0])?'an':'a'} ${L.join(', ').replace(/, ([^,]*)$/,' or $1')} game.`,atoms:[[[3],'Pokémon','n'],[[13],'Zelda','n'],[[68],'Sonic','n'],[[38],'GTA','o'],[[40],'Halo','s'],[[21],'Call of Duty','s'],[[24],'Resident Evil','o'],[[57],'Assassin’s Creed','o'],[[39],'Final Fantasy','r'],[[69],'FromSoftware','r']],max:4},
+ char:{cat:'Characters',say:L=>`Name a character from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[15],'GTA V','a'],[[54],'The Witcher 3','w'],[[60],'Metal Gear Solid','a'],[[70],'Final Fantasy VII','j'],[[77],'Resident Evil','a'],[[41],'Undertale/Deltarune','i'],[[78],'Hollow Knight','i'],[[32],'Stardew Valley','i c'],[[75],'Animal Crossing','c'],[[35],'Sonic the Hedgehog','p'],[[47],'Persona 5','j'],[[61],'Mass Effect','w'],[[72],'Donkey Kong','p'],[[59],'Fire Emblem','j']],max:4},
+ boss:{cat:'Bosses',say:L=>`Name a boss from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[14],'Zelda','k'],[[25],'Elden Ring','s'],[[66],'Dark Souls','s'],[[37],'Hollow Knight','s i'],[[45],'Terraria','i'],[[46],'Mega Man','i k'],[[NQ('Name a boss from Hollow Knight')],'Undertale/Cuphead','i']],max:4},
+ fighter:{cat:'Heroes',say:L=>`Name a playable character from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[9],'Smash Ultimate','f n'],[[28],'Street Fighter 6/Tekken 8','f'],[[29],'Mortal Kombat','f'],[[18,83],'Overwatch/Valorant/Apex','h s'],[[20],'Marvel Rivals','h'],[[36],'League of Legends','h'],[[48],'Rainbow Six Siege','s'],[[53],'Borderlands','s'],[[8],'Mario Kart','n']],max:4},
+ creature:{cat:'Monsters',say:L=>`Name a monster, mob or enemy from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[4],'Minecraft','f'],[[26],'Five Nights at Freddy’s','h'],[[27],'Dead by Daylight','h'],[[80],'Mario','f']],max:3},
+ item:{cat:'Items',say:L=>`Name a weapon, item or power-up from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[10],'Mario','n'],[[11],'Kirby','n'],[[42],'Mario Kart','n'],[[52],'Halo','s'],[[58],'Splatoon','n s']],max:3},
+ place:{cat:'Places',say:L=>`Name a map, place or region from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[17],'Fortnite','s'],[[23],'Call of Duty','s'],[[49],'Counter-Strike','s'],[[73],'Pokémon','a'],[[6,84],'Minecraft','a']],max:3},
+ race:{cat:'Worlds',say:L=>`Name a race or species from ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[71],'Zelda','f'],[[63],'World of Warcraft','f'],[[31],'Animal Crossing','n']],max:3},
+ card:{cat:'Strategy',say:L=>`Name a card, tower or plant you can use in ${L.join(', ').replace(/, ([^,]*)$/,' or $1')}.`,atoms:[[[74],'Clash Royale','t'],[[64],'Bloons TD 6','t'],[[50],'Plants vs. Zombies','t']],max:3}};
 /* broad questions that stand on their own */
 const FIXED=[['Pokémon','Name a starter, Legendary or Mythical Pokémon.',[0,1]],['Pokémon','Name a Pokémon Gym Leader or professor.',[2,56]],['Pokémon','Name a Pokémon type or kind of Poké Ball.',[43,67]],
  ['Sandbox','Name a Minecraft enchantment or status effect.',[5,7]],['Hardware','Name a video game console or handheld.',[34,12]],
- ['Shooters','Name an ultimate ability or killstreak from Overwatch, Deadlock or Call of Duty.',[19,22]],['Cozy','Name a plant or crop from Plants vs. Zombies or Stardew Valley.',[50,81]],
- ['Mythology','Name a god from Hades or God of War.',[44,55]],...[16,82,85,30,79,65,33,51,76].map(i=>[ATOMS[i].cat,null,[i]]),
+ ['Shooters',null,[19]],['Shooters',null,[22]],['Cozy','Name a plant or crop from Plants vs. Zombies or Stardew Valley.',[50,81]],
+ ['Mythology','Name a god from Hades or God of War.',[44,55]],...[16,82,85,30,79,65,33,51,76,31,62].map(i=>[ATOMS[i].cat,null,[i]]),
  ...NEWQ.map((q,j)=>j===NEWQ.findIndex(x=>x.q.startsWith('Name a boss from Hollow Knight'))?null:[q.cat,null,[86+j]]).filter(Boolean),
  ...HIST_Q.map((h,j)=>[h.cat,null,[HISTQ0+j]]),...NEW2.map((h,j)=>[h.cat,null,[NEW2Q0+j]])];
 let LANES=[];const SPECS=(()=>{const out=FIXED.map(([c,t,ids],i)=>({c,q:t,ids,k:'fx'+i}));
  for(const key in KINDS){const K=KINDS[key],A=K.atoms,n=A.length;
-  const rec=(start,pick)=>{if(pick.length>=2)out.push({c:K.cat,q:K.say(pick.map(i=>A[i][1])),ids:[].concat(...pick.map(i=>A[i][0])),k:key});
-   if(pick.length>=K.max)return;for(let i=start;i<n;i++)rec(i+1,pick.concat(i))};rec(0,[])}
+  /* games only share a question when they share a genre tag (A[i][2]): no GTA next to League of Legends */
+  const seen=new Set();for(const tag of new Set(A.flatMap(a=>(a[2]||'').split(' ')))){const I=A.map((a,i)=>(a[2]||'').split(' ').includes(tag)?i:-1).filter(i=>i>=0);
+  const rec=(start,pick)=>{const sig=pick.join(',');if(pick.length>=2&&!seen.has(sig)){seen.add(sig);out.push({c:K.cat,q:K.say(pick.map(i=>A[i][1])),ids:[].concat(...pick.map(i=>A[i][0])),k:key})}
+   if(pick.length>=Math.min(K.max,3))return;for(let i=start;i<I.length;i++)rec(i+1,pick.concat(I[i]))};rec(0,[])}}
  /* five lanes, each in its own fixed shuffle: every floor takes one question from each, so a floor always mixes
     two character questions, a series question, a fighter/boss question and a broad or themed one */
  let x=20261128>>>0;const r=()=>(x=(x*1664525+1013904223)>>>0)/4294967296,sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1803,9 +1808,9 @@ function captchaArt(src,cw,chh){const cols=Math.ceil(src.width/cw),rows=Math.cei
  const snap=t=>{paint(t);const c=mk(W,H);c.getContext('2d').drawImage(cv,0,0);return c},F0=snap(0),F1=snap(1);
  const art={cv,P,t:0,target:0,raf:0,set(v){if(art.target===v)return;art.target=v;$('play').classList.toggle('on',v===1);if(!art.raf){let last=performance.now();const step=now=>{const dt=now-last;last=now;art.t=Math.max(0,Math.min(1,art.t+(art.target?1:-1)*dt/(art.target?320:520)));const e=art.t<.5?2*art.t*art.t:1-Math.pow(-2*art.t+2,2)/2;
    if(art.t===0||art.t===1){g.clearRect(0,0,W,H);g.drawImage(art.t?F1:F0,0,0);art.raf=0;if(art.t===art.target)return}else paint(e);art.raf=requestAnimationFrame(step)};art.raf=requestAnimationFrame(step)}}};
- g.drawImage(F0,0,0);const b=$('play');
+ g.drawImage(F1,0,0);art.set=v=>{$('play').classList.toggle('on',v===1)};const b=$('play');
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')art.set(1)});b.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')art.set(0)});b.addEventListener('focus',()=>art.set(1));b.addEventListener('blur',()=>art.set(0));b.addEventListener('pointerdown',()=>art.set(1));
- if(!FINE){let on=0;setInterval(()=>{if(b.hidden||document.hidden)return;on=!on;art.set(on?1:0)},2200)}
+ 
  return art}
 /* ---------- the world: one brick wall of typed characters behind the whole site ---------- */
 /* Every brick, torch, frame, logo and icon is drawn the same way as the battle scene: a tiny pixel picture, one pixel per letter, turned into coloured glyphs. */
@@ -1906,7 +1911,7 @@ function drawLogo(){const c=$('logo');if(!c)return;const txt='DAILY DELVE',rows=
  g.globalCompositeOperation='destination-over';g.fillStyle='#2a1a10';g.fillText(txt,3,(rows+4)/2+2);
  const cw=7,ch=8,d=Math.min(2,devicePixelRatio||1);c.width=cols*cw*d;c.height=(rows+4)*ch*d;const lg=c.getContext('2d');c._src=s;c._d=d;
  const paint=jit=>{lg.setTransform(1,0,0,1,0,0);lg.clearRect(0,0,c.width,c.height);lg.setTransform(d,0,0,d,0,0);glyphPaint(lg,s,0,0,cw,ch,{jit,gain:1})};paint(null);c._paint=paint;
- if(!c._wired){c._wired=1;ARTS.push({draw(){const r=c.getBoundingClientRect(),k=r.width/(c.width/d)||1,mx=(MS.x-r.left)/k,my=(MS.y-r.top)/k,near=mx>-RR&&my>-RR&&mx<c.width/d+RR&&my<c.height/d+RR;if(!near&&!c._hot)return;c._hot=near;c._paint(near?scatterAt(mx,my,RR/k):null)}})}}
+ if(!c._wired){c._wired=1;ARTS.push({draw(){const r=c.getBoundingClientRect(),k=r.width/(c.width/d)||1,mx=(MS.x-r.left)/k,my=(MS.y-r.top)/k,near=mx>-RR&&my>-RR&&mx<c.width/d+RR&&my<c.height/d+RR;if(!near&&!c._hot)return;c._hot=near;c._paint(null)}})}}
 
 /* tab icons: tiny pixel sprites, then glyphs */
 const TABI={t_daily:[["....aaaa....","...aAAAAa...","..aAbbbbAa..","..aAbyybAa..","..aAbbbbAa..","..aAbbbbAa..","..aAbbbbAa..","aaaaaaaaaaaa"],{a:'#5a4c40',A:'#8e8272',b:'#1a1210',y:'#ff9a3c'}],
@@ -1959,12 +1964,25 @@ function friendsClickOld(e){const t=e.target;if(t.id==='fadd'){const v=($('fcode
  const u=t.closest('[data-unfriend]');if(u){const n=u.dataset.unfriend;FRIENDS=FRIENDS.filter(f=>f.n!==n);PARTY=PARTY.filter(x=>x!==n);saveFriends();SFX.back();con.innerHTML=friendsView();buildAllies();return true}
  if(t.id==='delve'){SFX.enter();mode='daily';startScreen();begin();return true}}
 /* ---------- weekly boss hoard: a huge chest the first time you load after the boss dies ---------- */
-const weekN=()=>Math.floor((todayN()-1)/7);
+/* boss weeks start on Sunday (local time): floor 13 = Sun 29 Nov 2026 opens week 2 */
+const weekN=()=>Math.floor((todayN()+1)/7);
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(_){return null}};
+/* owed chests: any week you dealt boss damage in pays out a chest, killed or not, however long you stay away.
+   dd-owed = [{w,b,d,k}] waiting to open; dd-claimed = weeks already paid. */
+const LSJ=(k,f)=>{try{const v=JSON.parse(LS(k)||'null');return v==null?f:v}catch(_){return f}};
+function claimedW(){const C=LSJ('dd-claimed',[]),hs=String(LS('dd-hoard-seen')||'').match(/^(\d+)-/);if(hs&&!C.includes(+hs[1]))C.push(+hs[1]);return C}
+function markClaimed(w){const C=claimedW();if(!C.includes(w))C.push(w);LS('dd-claimed',JSON.stringify(C.slice(-60)))}
+function owedSweep(){const o=LSJ('dd-wdmg',{}),w=weekN();const L=LSJ('dd-owed',[]);
+ if(o&&o.w!=null&&o.w<w&&(o.d|0)>0&&!claimedW().includes(o.w)&&!L.some(e=>e.w===o.w)){L.push({w:o.w,b:o.w%BOSSES.length,d:o.d|0,k:String(LS('dd-bosskill')||'').startsWith(o.w+'-')?1:0});LS('dd-owed',JSON.stringify(L))}
+ if(o&&o.w!=null&&o.w<w)LS('dd-wdmg',JSON.stringify({w,d:0}));return L.filter(e=>!claimedW().includes(e.w))}
+/* the next chest to open: oldest owed week first, then this week's if the boss already died */
+function nextHoard(){const L=owedSweep();if(L.length)return L.sort((a,b)=>a.w-b.w)[0];const w=weekN(),k=String(LS('dd-bosskill')||'');
+ if(k.startsWith(w+'-')&&!claimedW().includes(w)&&weekDmg()>0)return{w,b:w%BOSSES.length,d:weekDmg(),k:1,now:1};
+ if(/hoard/.test(location.hash)&&LS('dd-hoard-dmg')&&k&&k!==LS('dd-hoard-seen'))return{w,b:S.bi,d:+LS('dd-hoard-dmg'),k:1,now:1,dbg:1};return null}
 function weekDmg(){try{const o=JSON.parse(LS('dd-wdmg')||'{}');return o.w===weekN()?o.d|0:0}catch(_){return 0}}
-function addWeekDmg(d){LS('dd-wdmg',JSON.stringify({w:weekN(),d:weekDmg()+d}));try{bossFetch(d)}catch(_){}}
+function addWeekDmg(d){owedSweep();LS('dd-wdmg',JSON.stringify({w:weekN(),d:weekDmg()+d}));try{bossFetch(d)}catch(_){}}
 const dmgRank=d=>Math.max(.001,Math.min(.99,Math.exp(-d/400)));
-function hoardDue(){const k=LS('dd-bosskill');return k!=null&&k!==LS('dd-hoard-seen')&&(/hoard/.test(location.hash)||weekDmg()>0||LS('dd-hoard-dmg'))}
+function hoardDue(){return !!nextHoard()}
 /* the chest itself: 64x50 pixel art, drawn as keyboard glyphs */
 function hoardPix(open){const W0=72,H0=58,c=mk(W0,H0),g=c.getContext('2d'),P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  const wd='#5a3012',wl='#8a5226',wh='#a8683a',gd='#7a4a00',go='#d89a18',gl='#ffe08a',ink='#2a170a';
@@ -1995,9 +2013,9 @@ function hoardGlyphs(open){const k=Math.round(open*12);if(HPC[k])return HPC[k];c
  for(let y=0;y<SH;y++)for(let x=0;x<SW;x++){const p=(y*SW+x)*4;if(d[p+3]<40)continue;const r=d[p],gg=d[p+1],b=d[p+2],L=(.2126*r+.7152*gg+.0722*b)/255;g.fillStyle=`rgb(${r},${gg},${b})`;g.fillText(RA[Math.max(5,Math.min(9,Math.round((1.1-L*.5)*9)))],x*cw+cw/2,y*ch+ch/2+1)}
  return HPC[k]=c}
 let hoardRaf=0;
-function showHoard(){const B=BOSSES[(LS('dd-bosskill-b')|0)%BOSSES.length]||BOSSES[S.bi],dmg=Math.max(weekDmg(),+(LS('dd-hoard-dmg')||0)),rank=dmgRank(dmg),pct=Math.max(1,Math.round(rank*100));
- const r=Math.random,tier=rollTier(BOSS_ODDS(rank),r),drop=pickOf(tier,r,null,'boss:'+BOSSES[S.bi].id),SL=Object.fromEntries(SLOTS.map(([s,l])=>[s,l]));
- const el=$('hoard');el.hidden=false;el.innerHTML=`<h2>✦ THE HOARD OF ${esc(B.name.toUpperCase())} ✦</h2><p>${esc(B.name)}, ${esc(B.title)}, has fallen. Every delver who drew blood gets a share. You dealt <b>${dmg.toLocaleString()}</b> damage this week, <b>top ${pct}%</b>.</p><canvas id="hcv" width="720" height="520"></canvas><p class="mute" id="hhint">click the chest to open it</p><div class="rewards" id="hrw"></div>`;
+function showHoard(){const H=nextHoard();if(!H)return;const B=BOSSES[(H.b|0)%BOSSES.length]||BOSSES[S.bi],dmg=H.d|0,ago=weekN()-H.w,rank=dmgRank(dmg),pct=Math.max(1,Math.round(rank*100));
+ const r=Math.random,tier=rollTier(BOSS_ODDS(rank),r),drop=pickOf(tier,r,null,'boss:'+B.id),SL=Object.fromEntries(SLOTS.map(([s,l])=>[s,l]));
+ const el=$('hoard');el.hidden=false;el.innerHTML=`<h2>✦ THE HOARD OF ${esc(B.name.toUpperCase())} ✦</h2><p>${esc(B.name)}, ${esc(B.title)}, ${H.k?'has fallen':'held out until the week ran out'}. Every delver who drew blood still gets a share. You dealt <b>${dmg.toLocaleString()}</b> damage ${H.now?'this week':ago===1?'last week':ago+' weeks ago'}, <b>top ${pct}%</b>.</p><canvas id="hcv" width="720" height="520"></canvas><p class="mute" id="hhint">click the chest to open it</p><div class="rewards" id="hrw"></div>`;
  const cv=$('hcv'),g=cv.getContext('2d'),t0=performance.now();let open=0,opening=0,coins=[],done=false;SFX.rumble();setTimeout(()=>SFX.boss(B.id),300);
  const tierCol=TC[RANK[drop.i.r]];
  function frame(now){const t=(now-t0)/1000;g.clearRect(0,0,720,560);
@@ -2022,7 +2040,7 @@ function showHoard(){const B=BOSSES[(LS('dd-bosskill-b')|0)%BOSSES.length]||BOSS
   await wait(1100);if(drop.i.r==='legendary')SFX.boss&&SFX.boss(B.id);
   $('hrw').innerHTML=`<div class="rw" style="animation-delay:.0s">${iconImg(drop.i,'big')}<b class="t-${drop.i.r}">${esc(drop.i.n)} · ${TN[drop.i.r]}</b><br><span>${esc(SL[drop.s])} · ${esc(drop.i.fx)}</span></div><div class="rw" style="animation-delay:.2s"><b>Trophy</b><br><span>${esc(B.name)}’s ${B.id==='dragon'?'scale':B.id==='ratking'?'crown':B.id==='quadskel'?'jawbone':B.id==='vampire'?'fang':'helm crest'} for your archive</span></div><div class="rw" style="animation-delay:.4s"><b>Odds at your rank</b><br><span>${Object.entries(BOSS_ODDS(rank)).map(([k,v])=>TN[k]+' '+Math.round(v*100)+'%').join(' · ')}</span></div>`;
   $('hrw').insertAdjacentHTML('afterend',`<p><button class="btn" id="hequip" type="button">equip it</button> <button class="btn" id="hleave" type="button">keep my gear</button></p>`);
-  const close=eq2=>{gain(drop.i.id);if(eq2)equip(drop.s,drop.i.id);LS('dd-hoard-seen',LS('dd-bosskill'));cancelAnimationFrame(hoardRaf);el.hidden=true;el.innerHTML='';if(typeof renderSlots==='function')renderSlots()};
+  const close=eq2=>{gain(drop.i.id);if(eq2)equip(drop.s,drop.i.id);if(!H.dbg){markClaimed(H.w);LS('dd-owed',JSON.stringify(LSJ('dd-owed',[]).filter(e=>e.w!==H.w)))}if(H.now)LS('dd-hoard-seen',LS('dd-bosskill'));cancelAnimationFrame(hoardRaf);el.hidden=true;el.innerHTML='';if(typeof renderSlots==='function')renderSlots();if(hoardDue())setTimeout(showHoard,900)};
   $('hequip').onclick=()=>close(1);$('hleave').onclick=()=>close(0)}}
 /* debug: pretend the weekly boss died */
 function simulateBossKill(){LS('dd-bosskill',String(weekN())+'-'+Date.now());LS('dd-bosskill-b',String(S.bi));if(weekDmg()<1)LS('dd-hoard-dmg','1500');showHoard()}
@@ -2251,7 +2269,7 @@ addEventListener('pointermove',()=>{const m=sceneMouse();let h=null;const inR=r=
   else if(h==='paint')SFX.painting();else if(h==='skull')SFX.skull();else if(h==='eyes'){EGG.ratT=performance.now();poolPlay('rat','idle')}}},{passive:true});
 /* hold the mouse on the knight or a monster: its letters get stirred and it screams like it is being shocked, for as long as you stay */
 
-function zapCheck(){const m=sceneMouse();let z=null;if(m){const inR=(x,y,w,h,pad)=>m.x>=x+w*pad&&m.x<=x+w*(1-pad)&&m.y>=y+h*pad*.6&&m.y<=y+h*(1-pad*.6);
+function zapCheck(){if(S.zap){try{zapStop()}catch(_){}S.zap=null}return;const m=sceneMouse();let z=null;if(m){const inR=(x,y,w,h,pad)=>m.x>=x+w*pad&&m.x<=x+w*(1-pad)&&m.y>=y+h*pad*.6&&m.y<=y+h*(1-pad*.6);
   if(S.mAlive&&S.mEnter<.5){const P=monsterPos();if(inR(P.x,P.y,P.w,P.h,.25))z='mon'}
   if(!z){const k=knightPos();if(inR(k.x+S.kx*0,k.y,k.w,k.h,.25))z='knight'}
   if(!z&&S.bossP>.5){const b=bossPos();if(inR(b.x,b.y,b.w,b.h,.2))z='boss'}}
@@ -2381,11 +2399,11 @@ const metB=()=>!!metSet[BOSSES[S.bi].id],setMet=v=>{metSet[BOSSES[S.bi].id]=v;tr
 const ambState=()=>({mon:S.mAlive&&MON[S.mi]?MON[S.mi].id:null,boss:S.bossP>.5?BOSSES[S.bi].id:null});
 /* the weekly boss is the same for everyone and has BOSS_MAX HP shared by every player: the whole community chips it down together.
    Each device's weekly damage sits on the public relays as a retained message, and the boss's HP is the total of all of them. */
-const BOSS_MAX=1000;let bossLeft=BOSS_MAX,bossGlobal=null,run=null,played=null;
+const BOSS_MAX=20000;let bossLeft=BOSS_MAX,bossGlobal=null,run=null,played=null;
 function bossSync(){const d=bossGlobal!=null?bossGlobal:(typeof weekDmg==='function'?weekDmg():0);bossLeft=Math.max(0,BOSS_MAX-d);
  if(bossLeft<=0&&typeof weekDmg==='function'&&weekDmg()>0&&!String(LS('dd-bosskill')||'').startsWith(weekN()+'-')){LS('dd-bosskill',weekN()+'-k');LS('dd-bosskill-b',String(weekN()%BOSSES.length))}}
 async function bossFetch(add){if(typeof CHECK_URL==='undefined'||!CHECK_URL){if(typeof bossRelayStart==='function'){bossRelayStart();if(add)bossPub();bossRecalc()}else bossSync();return}
- try{const u=CHECK_URL.replace(/\/$/,'')+'/boss';const r=add?await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({w:weekN(),add:Math.min(5000,add|0)})}):await fetch(u+'?w='+weekN());
+ try{const u=CHECK_URL.replace(/\/$/,'')+'/boss';const r=add?await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({w:weekN(),add:Math.min(10000,add|0)})}):await fetch(u+'?w='+weekN());
   if(r.ok){const j=await r.json();if(j&&typeof j.d==='number')bossGlobal=j.d}}catch(_){}bossSync()}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const tween=(ms,fn)=>new Promise(r=>{const t0=performance.now();const step=now=>{const p=Math.min(1,(now-t0)/ms);fn(p);p<1?requestAnimationFrame(step):r()};requestAnimationFrame(step)});
@@ -2459,7 +2477,7 @@ function draw(now){amReset();
  const g=gear();if(g.pet){const pf=PETS[g.pet.id]||PETS[petKind(g.pet)],pfi=(gt/(petKind(g.pet)==='cat'?400:140)|0)%2,pi=pf[pfi];if(petKind(g.pet)!=='cat'&&petKind(g.pet)!=='pup'){const bx=kp.mirror?kp.x+kp.w*.2-pi.width*3:kp.x+kp.w*.8,by=kp.y+4+Math.round(Math.sin(gt/300)*3);cx.drawImage(now<S.petFl?tintF('pet',pi,'#fff'):pi,bx,by,pi.width*3,pi.height*3)}else cx.drawImage(pi,kp.mirror?kp.x+kp.w*.2-pi.width*4:kp.x+kp.w*.8,H-pi.height*4-2+(pfi?0:1),pi.width*4,pi.height*4)}
  if(S.flash&&now<S.flash.until){cx.fillStyle=S.flash.c;cx.globalAlpha=(S.flash.until-now)/S.flash.ms*.22;cx.fillRect(0,0,W,H);cx.globalAlpha=1}
  cx.setTransform(1,0,0,1,0,0);
- ARCH.actMask=AM;ARCH.frame(now,sc,MS.x>-9000?{x:MS.x,y:MS.y}:null,true);out.clearRect(0,0,DW,DH);overlay(now,bp,kp)}
+ ARCH.actMask=AM;ARCH.frame(now,sc,null,true);out.clearRect(0,0,DW,DH);overlay(now,bp,kp)}
 /* ---------- text overlay: bars above units, numbers, letters, toasts ---------- */
 let TS=1;const FT=(px,w)=>`${w||700} ${Math.round(px*TS)}px "JetBrains Mono",monospace`;
 function tline(str,x,y,col,px,align){out.font=FT(px);out.textAlign=align||'center';out.textBaseline='middle';out.lineWidth=Math.max(3,px/4);out.strokeStyle='#000';out.strokeText(str,x,y);out.fillStyle=col;out.fillText(str,x,y)}
@@ -2529,7 +2547,9 @@ function renderSlots(open){const SL=$('slots'),PK=$('picker');if(!SL||!PK)return
  SL.innerHTML=SLOTS.map(([s,label,ico])=>{const it=g[s],nw=ITEMS[s].some(i=>INV.includes(i.id)&&NEWG.includes(i.id));return `<button class="slot${open===s?' on':''}" type="button" data-slot="${s}"${lock?' disabled':''}><small>${label}${nw?'<span class="newdot">●</span>':''}</small>${it?`<span class="ico">${iconImg(it)}</span>`:`<span class="ico mute">${esc(ico)}</span>`}${it?`<b class="t-${it.r}">${esc(it.n)}</b><em>${esc(it.fx)}</em>`:'<em>empty</em>'}</button>`}).join('');
  if(!open||lock){PK.innerHTML=lock?'':'<p class="mute" style="grid-column:1/-1;margin:4px 0 0">Click a slot to swap gear. '+INV.length+' of '+Object.keys(ITEM_BY).length+' items found.</p>';return}
  const list=ITEMS[open].filter(i=>!i.appeal||hasBrain()||SHOWALL).slice().sort((a,b)=>(owns(b.id)-owns(a.id))||(RANK[a.r]-RANK[b.r]));
- PK.innerHTML=[`<button class="pick${!eq[open]?' on':''}" type="button" data-pick="${open}:"><b class="mute">Empty</b><span>Unequip this slot</span></button>`,...list.map(i=>owns(i.id)?`<button class="pick${eq[open]===i.id?' on':''}" type="button" data-pick="${open}:${i.id}"><b class="t-${i.r}">${esc(i.n)} · ${TN[i.r]}${NEWG.includes(i.id)?' <span class="newdot">new</span>':''}</b><span>${esc(i.fx)}</span><span class="src">${esc(srcOf(i))}</span></button>`:`<div class="pick lockd"><b class="t-${i.r}">${SHOWALL?esc(i.n):'???'} · ${TN[i.r]}</b>${SHOWALL?`<span>${esc(i.fx)}</span>`:''}<span class="src">locked · ${esc(srcOf(i))}</span></div>`)].join('');
+ const cur=g[open],lab=(SLOTS.find(x=>x[0]===open)||[,open])[1];
+ const wearing=`<div class="pick wearing"><small class="mute">${esc(lab)} · wearing now</small>${cur?`<span class="row" style="gap:8px;align-items:center;margin:0"><span class="ico">${iconImg(cur)}</span><b class="t-${cur.r}">${esc(cur.n)} · ${TN[cur.r]}</b></span><span>${esc(cur.fx)}</span>`:'<b class="mute">nothing</b>'}<span class="src">${maxHP(g)} HP total · pick below to swap</span></div>`;
+ PK.innerHTML=[wearing,`<button class="pick${!eq[open]?' on':''}" type="button" data-pick="${open}:"><b class="mute">Empty</b><span>Unequip this slot</span></button>`,...list.map(i=>owns(i.id)?`<button class="pick${eq[open]===i.id?' on':''}" type="button" data-pick="${open}:${i.id}"><b class="t-${i.r}">${esc(i.n)} · ${TN[i.r]}${NEWG.includes(i.id)?' <span class="newdot">new</span>':''}</b><span>${esc(i.fx)}</span><span class="src">${esc(srcOf(i))}</span></button>`:`<div class="pick lockd"><b class="t-${i.r}">${SHOWALL?esc(i.n):'???'} · ${TN[i.r]}</b>${SHOWALL?`<span>${esc(i.fx)}</span>`:''}<span class="src">locked · ${esc(srcOf(i))}</span></div>`)].join('');
  if(open){NEWG=NEWG.filter(id=>ITEM_BY[id]&&ITEM_BY[id].slot!==open);saveNew()}}
 let NEWG=(()=>{try{return JSON.parse(localStorage.getItem('dd-newg')||'[]')}catch(_){return[]}})();const saveNew=()=>{try{localStorage.setItem('dd-newg',JSON.stringify(NEWG))}catch(_){}};
 function invView(){const owned=INV.map(id=>ITEM_BY[id]).filter(Boolean).sort((a,b)=>(RANK[b.r]-RANK[a.r])||SLOTS.findIndex(x=>x[0]===a.slot)-SLOTS.findIndex(x=>x[0]===b.slot));
@@ -2942,7 +2962,7 @@ const ARCH=(()=>{
     if(col===cc){cell.g=GI[step===0?'|':step*1>0?'\\':'/'];cell.t=dim?2:3}}}}}
  /* the static bricks' glyph grid, kept so the cells near the mouse can be stirred like the creatures' letters */
  let STG=null;function stgPut(col,row){if(!STG)return;const i=(row-STG.r0)*STG.w+(col-STG.c0);if(i>=0&&i<STG.w*STG.h&&col-STG.c0<STG.w){STG.g[i]=cell.g;STG.t[i]=cell.t}}
- function brickStir(L,mouse,put){if(!STG||!mouse)return;const R=96,tm=Math.floor(performance.now()/90),cA=Math.floor((mouse.x-R-L.x0)/CWp),cB=Math.ceil((mouse.x+R-L.x0)/CWp),rA=Math.floor((mouse.y+L.sy-R)/CHp),rB=Math.ceil((mouse.y+L.sy+R)/CHp);
+ function brickStir(L,mouse,put){return;if(!STG||!mouse)return;const R=96,tm=Math.floor(performance.now()/90),cA=Math.floor((mouse.x-R-L.x0)/CWp),cB=Math.ceil((mouse.x+R-L.x0)/CWp),rA=Math.floor((mouse.y+L.sy-R)/CHp),rB=Math.ceil((mouse.y+L.sy+R)/CHp);
   const at=(c,r)=>{const i=(r-STG.r0)*STG.w+(c-STG.c0);return c-STG.c0<0||c-STG.c0>=STG.w||i<0||i>=STG.w*STG.h?-1:i};
   for(let r=rA;r<=rB;r++)for(let c=cA;c<=cB;c++){const X=L.x0+(c+.5)*CWp,Y=(r+.5)*CHp-L.sy,dd=Math.hypot(X-mouse.x,Y-mouse.y);if(dd>=R)continue;const k=(1-dd/R)**2;if(k<.04)continue;
    const sc=c+Math.round((hsh(c,r,tm)-.5)*k*9),sr=r+Math.round((hsh(r,c,tm*7)-.5)*k*6);if(sc===c&&sr===r)continue;const i=at(c,r),j=at(sc,sr);if(i<0||j<0)continue;if(STG.g[i]===STG.g[j]&&STG.t[i]===STG.t[j])continue;put(c,r,STG.g[j],STG.g[j]>0?STG.t[j]:1)}}
@@ -3018,7 +3038,7 @@ const ARCH=(()=>{
   const mark=()=>{A.dirty=true};addEventListener('scroll',mark,{passive:true});addEventListener('resize',()=>{fitLayout();A.dirty=true});
   if('ResizeObserver' in window){let rt=0;new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(()=>{fitLayout();A.dirty=true})}).observe(document.querySelector('.wrap'))}
   document.addEventListener('toggle',mark,true)};
- A.frame=function(now,srcCanvas,mouse,spritesOn){if(!cvs)return;const mv=mouse&&(!A.mouse||A.mouse.x!==mouse.x||A.mouse.y!==mouse.y);A.mouse=mouse?{x:mouse.x,y:mouse.y}:null;
+ A.frame=function(now,srcCanvas,mouse,spritesOn){if(!cvs)return;mouse=null;/* no hover effects of any kind */const mv=mouse&&(!A.mouse||A.mouse.x!==mouse.x||A.mouse.y!==mouse.y);A.mouse=mouse?{x:mouse.x,y:mouse.y}:null;
   if(A.moving){const m=A.moving,p=Math.min(1,(now-m.t0)/m.ms);A.cam=m.from+(m.to-m.from)*ease(p);A.dirty=true;if(p>=1){A.cam=m.to;A.moving=null;m.res()}}
   const L=measure();if(L.sy!==lastSy||L.vw!==lastVW||L.vh!==lastVH){A.dirty=true;lastSy=L.sy;lastVW=L.vw;lastVH=L.vh}{const ps=JSON.stringify(L.panels);if(ps!==A.ps){A.ps=ps;A.dirty=true}}
   let ch=false;if(A.dirty){A.dirty=false;renderStatic(L);ch=true}
@@ -3187,14 +3207,14 @@ function relayRoom(){const me='w'+rid(12).toLowerCase(),tab={};let mine={},subs=
 /* ================= SHARED WEEKLY BOSS (no server) =================
    Every device keeps its own damage for the week as a retained message on the public relays, one topic per device.
    The relay hands all of them to anyone who subscribes, so the boss's HP is the community total even when nobody else is online. */
-const BOSS_TOPIC='dailydelve-k7q2/v1/b/',BOSSD={};let bossConns=null;
+const BOSS_TOPIC='dailydelve-k7q2/v2/b/',BOSSD={};let bossConns=null;
 let bossDevV='';const bossDevF=()=>{if(bossDevV)return bossDevV;let v='';try{v=localStorage.getItem('dd-bid')||'';if(!/^[a-z0-9]{10}$/.test(v)){v=rid(10).toLowerCase();localStorage.setItem('dd-bid',v)}}catch(_){v=rid(10).toLowerCase()}return bossDevV=v};
 function bossRelayStart(){if(bossConns||typeof WebSocket==='undefined')return;const bossDev=bossDevF(),pre=BOSS_TOPIC+weekN()+'/';
  const onMsg=(t,s)=>{if(!t.startsWith(pre))return;const c=t.slice(pre.length);if(!/^[a-z0-9]{10}$/.test(c)||c===bossDev)return;let d=0;try{d=+JSON.parse(s).d||0}catch(_){}
-  d=Math.max(0,Math.min(5000,d|0));if(d>(BOSSD[c]||0)){BOSSD[c]=d;bossRecalc()}};
+  d=Math.max(0,Math.min(10000,d|0));if(d>(BOSSD[c]||0)){BOSSD[c]=d;bossRecalc()}};
  try{bossConns=RELAYS.map((u,i)=>mqttConn(u,'b'+bossDev+'-'+i+rid(3).toLowerCase(),RELAY_TOPIC+'zz'+bossDev,onMsg,()=>bossPub(),pre+'+'))}catch(_){bossConns=[]}}
 function bossRecalc(){let t=weekDmg();for(const k in BOSSD)t+=BOSSD[k];bossGlobal=t;bossSync()}
-function bossPub(){if(!bossConns)return;const d=weekDmg();if(d<=0)return;const s=JSON.stringify({d:Math.min(5000,d)});bossConns.forEach(c=>c.pub(BOSS_TOPIC+weekN()+'/'+bossDevF(),s,true))}
+function bossPub(){if(!bossConns)return;const d=weekDmg();if(d<=0)return;const s=JSON.stringify({d:Math.min(10000,d)});bossConns.forEach(c=>c.pub(BOSS_TOPIC+weekN()+'/'+bossDevF(),s,true))}
 
 /* ================= LIVE DELVE TOGETHER =================
    Up to 4 real players. Everything travels as PRESENCE on the artifact's room (no event topics), so any invited
